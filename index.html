@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Education 3D OLAP Cube</title>
+
+    <script src="https://cdn.plot.ly/plotly-3.1.0.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            color: #17324d;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 20px 16px 8px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 22px;
+            letter-spacing: 0.4px;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1380px;
+            margin: auto;
+            padding: 0 16px 12px;
+        }
+
+        #cube {
+            width: 100%;
+            height: 76vh;
+            min-height: 520px;
+            max-height: 780px;
+        }
+
+        #message {
+            text-align: center;
+            padding: 30px;
+            color: #a12d2d;
+        }
+
+        @media (max-width: 650px) {
+            header h1 {
+                font-size: 18px;
+            }
+
+            main {
+                padding: 0 6px 6px;
+            }
+
+            #cube {
+                height: 520px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>EDUCATION 3D OLAP CUBE</h1>
+    </header>
+
+    <main>
+        <div id="cube">
+            <div id="message">Loading 3D Cube...</div>
+        </div>
+    </main>
+
+    <script>
+
+        async function buildCube() {
+
+            try {
+
+                const response = await fetch("./cube_data.json");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load cube_data.json");
+                }
+
+                const data = await response.json();
+
+                const cells = data.cells;
+                const dimensions = data.dimensions;
+
+                if (cells.length !== 24) {
+                    throw new Error("Expected 24 cube cells.");
+                }
+
+                if (
+                    cells.length !== dimensions.age_group.length *
+                        dimensions.gender.length * dimensions.outcome.length
+                ) {
+                    throw new Error("Cube cells do not match the dimensions.");
+                }
+
+                const dx = 3 / dimensions.age_group.length;
+                const dy = 3 / dimensions.gender.length;
+                const dz = 3 / dimensions.outcome.length;
+                const gapRatio = 0.035;
+
+                const maxCount = Math.max(
+                    ...cells.map(c => c.student_count)
+                );
+
+                const minCount = Math.min(
+                    ...cells.map(c => c.student_count)
+                );
+
+                function cellColor(value) {
+
+                    const ratio = maxCount === minCount
+                        ? 0.5
+                        : (value - minCount) / (maxCount - minCount);
+
+                    const colors = [
+                        [23, 50, 77],
+                        [23, 107, 135],
+                        [32, 164, 168],
+                        [99, 199, 165],
+                        [216, 243, 220]
+                    ];
+
+                    const position = ratio * 4;
+                    const index = Math.min(Math.floor(position), 3);
+                    const fraction = position - index;
+
+                    const rgb = colors[index].map((v, i) =>
+                        Math.round(
+                            v + (colors[index + 1][i] - v) * fraction
+                        )
+                    );
+
+                    return `rgb(${rgb.join(",")})`;
+                }
+
+                const traces = [];
+                const edgeX = [];
+                const edgeY = [];
+                const edgeZ = [];
+
+                const faceI = [0,0,4,4,0,0,1,1,2,2,3,3];
+                const faceJ = [1,2,6,7,5,4,6,5,7,6,4,7];
+                const faceK = [2,3,5,6,1,5,2,6,3,7,0,4];
+                const boxEdges = [
+                    [0,1], [1,2], [2,3], [3,0],
+                    [4,5], [5,6], [6,7], [7,4],
+                    [0,4], [1,5], [2,6], [3,7]
+                ];
+
+                cells.forEach(cell => {
+
+                    const xInset = dx * gapRatio;
+                    const yInset = dy * gapRatio;
+                    const zInset = dz * gapRatio;
+
+                    const x0 = cell.x * dx + xInset;
+                    const x1 = (cell.x + 1) * dx - xInset;
+
+                    const y0 = cell.y * dy + yInset;
+                    const y1 = (cell.y + 1) * dy - yInset;
+
+                    const z0 = cell.z * dz + zInset;
+                    const z1 = (cell.z + 1) * dz - zInset;
+
+                    const vertices = [
+                        [x0,y0,z0],
+                        [x1,y0,z0],
+                        [x1,y1,z0],
+                        [x0,y1,z0],
+                        [x0,y0,z1],
+                        [x1,y0,z1],
+                        [x1,y1,z1],
+                        [x0,y1,z1]
+                    ];
+
+                    traces.push({
+
+                        type: "mesh3d",
+
+                        x: vertices.map(v => v[0]),
+                        y: vertices.map(v => v[1]),
+                        z: vertices.map(v => v[2]),
+
+                        i: faceI,
+                        j: faceJ,
+                        k: faceK,
+
+                        color: cellColor(cell.student_count),
+                        opacity: 1,
+                        flatshading: true,
+                        lighting: {
+                            ambient: 0.65,
+                            diffuse: 0.8,
+                            specular: 0.35,
+                            roughness: 0.55,
+                            fresnel: 0.15
+                        },
+                        lightposition: {
+                            x: 100,
+                            y: 200,
+                            z: 300
+                        },
+
+                        customdata: vertices.map(() => [
+                            cell.age_group,
+                            cell.gender,
+                            cell.outcome,
+                            cell.student_count
+                        ]),
+
+                        hovertemplate:
+                            "<b>Age Group:</b> %{customdata[0]}<br>" +
+                            "<b>Gender:</b> %{customdata[1]}<br>" +
+                            "<b>Outcome:</b> %{customdata[2]}<br>" +
+                            "<b>Student Count:</b> %{customdata[3]:,}" +
+                            "<extra></extra>",
+
+                        showlegend: false
+
+                    });
+
+                    boxEdges.forEach(edge => {
+                        const start = vertices[edge[0]];
+                        const end = vertices[edge[1]];
+
+                        edgeX.push(start[0], end[0], null);
+                        edgeY.push(start[1], end[1], null);
+                        edgeZ.push(start[2], end[2], null);
+                    });
+
+                });
+
+                traces.push({
+                    type: "scatter3d",
+                    mode: "lines",
+                    x: edgeX,
+                    y: edgeY,
+                    z: edgeZ,
+                    line: {
+                        color: "#102a43",
+                        width: 4
+                    },
+                    hoverinfo: "skip",
+                    showlegend: false
+                });
+
+                const layout = {
+
+                    paper_bgcolor: "#ffffff",
+
+                    margin: {
+                        l: 8,
+                        r: 8,
+                        t: 4,
+                        b: 4
+                    },
+
+                    scene: {
+
+                        xaxis: {
+                            title: "AGE GROUP",
+                            titlefont: { size: 12 },
+                            tickfont: { size: 11 },
+                            tickvals: dimensions.age_group.map(
+                                (_, i) => (i + 0.5) * dx
+                            ),
+                            ticktext: dimensions.age_group,
+                            range: [0,3],
+                            showbackground: true,
+                            backgroundcolor: "#f4f7fa",
+                            gridcolor: "#d4dfe8"
+                        },
+
+                        yaxis: {
+                            title: "GENDER",
+                            titlefont: { size: 12 },
+                            tickfont: { size: 11 },
+                            tickvals: dimensions.gender.map(
+                                (_, i) => (i + 0.5) * dy
+                            ),
+                            ticktext: dimensions.gender,
+                            range: [0,3],
+                            showbackground: true,
+                            backgroundcolor: "#f4f7fa",
+                            gridcolor: "#d4dfe8"
+                        },
+
+                        zaxis: {
+                            title: "ACADEMIC OUTCOME",
+                            titlefont: { size: 12 },
+                            tickfont: { size: 11 },
+                            tickvals: dimensions.outcome.map(
+                                (_, i) => (i + 0.5) * dz
+                            ),
+                            ticktext: dimensions.outcome,
+                            range: [0,3],
+                            showbackground: true,
+                            backgroundcolor: "#f4f7fa",
+                            gridcolor: "#d4dfe8"
+                        },
+
+                        aspectmode: "data",
+
+                        camera: {
+                            eye: {
+                                x: 1.7,
+                                y: 1.9,
+                                z: 1.65
+                            },
+                            projection: { type: "perspective" }
+                        },
+
+                        dragmode: "orbit"
+                    }
+
+                };
+
+                document.getElementById("cube").innerHTML = "";
+
+                await Plotly.newPlot(
+                    "cube",
+                    traces,
+                    layout,
+                    {
+                        responsive: true,
+                        displaylogo: false,
+                        scrollZoom: true
+                    }
+                );
+
+            } catch (error) {
+
+                console.error(error);
+
+                document.getElementById("cube").innerHTML =
+                    `<div id="message">${error.message}</div>`;
+
+            }
+
+        }
+
+        buildCube();
+
+    </script>
+
+</body>
+</html>

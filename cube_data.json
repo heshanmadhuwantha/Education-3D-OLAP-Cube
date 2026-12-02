@@ -1,0 +1,242 @@
+{
+    "cube_name": "Education OLAP Cube",
+    "description": "Student distribution by age group, gender and academic outcome.",
+    "measure": "Student_Count",
+    "total_students": 4424,
+    "total_cells": 24,
+    "dimensions": {
+        "age_group": [
+            "18-20",
+            "21-25",
+            "26-30",
+            "31+"
+        ],
+        "gender": [
+            "Female",
+            "Male"
+        ],
+        "outcome": [
+            "Graduate",
+            "Dropout",
+            "Enrolled"
+        ]
+    },
+    "cells": [
+        {
+            "age_group": "18-20",
+            "gender": "Female",
+            "outcome": "Graduate",
+            "student_count": 1226,
+            "x": 0,
+            "y": 0,
+            "z": 0
+        },
+        {
+            "age_group": "18-20",
+            "gender": "Female",
+            "outcome": "Dropout",
+            "student_count": 320,
+            "x": 0,
+            "y": 0,
+            "z": 1
+        },
+        {
+            "age_group": "18-20",
+            "gender": "Female",
+            "outcome": "Enrolled",
+            "student_count": 299,
+            "x": 0,
+            "y": 0,
+            "z": 2
+        },
+        {
+            "age_group": "18-20",
+            "gender": "Male",
+            "outcome": "Graduate",
+            "student_count": 312,
+            "x": 0,
+            "y": 1,
+            "z": 0
+        },
+        {
+            "age_group": "18-20",
+            "gender": "Male",
+            "outcome": "Dropout",
+            "student_count": 222,
+            "x": 0,
+            "y": 1,
+            "z": 1
+        },
+        {
+            "age_group": "18-20",
+            "gender": "Male",
+            "outcome": "Enrolled",
+            "student_count": 172,
+            "x": 0,
+            "y": 1,
+            "z": 2
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Female",
+            "outcome": "Graduate",
+            "student_count": 228,
+            "x": 1,
+            "y": 0,
+            "z": 0
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Female",
+            "outcome": "Dropout",
+            "student_count": 133,
+            "x": 1,
+            "y": 0,
+            "z": 1
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Female",
+            "outcome": "Enrolled",
+            "student_count": 99,
+            "x": 1,
+            "y": 0,
+            "z": 2
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Male",
+            "outcome": "Graduate",
+            "student_count": 123,
+            "x": 1,
+            "y": 1,
+            "z": 0
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Male",
+            "outcome": "Dropout",
+            "student_count": 162,
+            "x": 1,
+            "y": 1,
+            "z": 1
+        },
+        {
+            "age_group": "21-25",
+            "gender": "Male",
+            "outcome": "Enrolled",
+            "student_count": 83,
+            "x": 1,
+            "y": 1,
+            "z": 2
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Female",
+            "outcome": "Graduate",
+            "student_count": 67,
+            "x": 2,
+            "y": 0,
+            "z": 0
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Female",
+            "outcome": "Dropout",
+            "student_count": 107,
+            "x": 2,
+            "y": 0,
+            "z": 1
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Female",
+            "outcome": "Enrolled",
+            "student_count": 33,
+            "x": 2,
+            "y": 0,
+            "z": 2
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Male",
+            "outcome": "Graduate",
+            "student_count": 30,
+            "x": 2,
+            "y": 1,
+            "z": 0
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Male",
+            "outcome": "Dropout",
+            "student_count": 122,
+            "x": 2,
+            "y": 1,
+            "z": 1
+        },
+        {
+            "age_group": "26-30",
+            "gender": "Male",
+            "outcome": "Enrolled",
+            "student_count": 24,
+            "x": 2,
+            "y": 1,
+            "z": 2
+        },
+        {
+            "age_group": "31+",
+            "gender": "Female",
+            "outcome": "Graduate",
+            "student_count": 140,
+            "x": 3,
+            "y": 0,
+            "z": 0
+        },
+        {
+            "age_group": "31+",
+            "gender": "Female",
+            "outcome": "Dropout",
+            "student_count": 160,
+            "x": 3,
+            "y": 0,
+            "z": 1
+        },
+        {
+            "age_group": "31+",
+            "gender": "Female",
+            "outcome": "Enrolled",
+            "student_count": 56,
+            "x": 3,
+            "y": 0,
+            "z": 2
+        },
+        {
+            "age_group": "31+",
+            "gender": "Male",
+            "outcome": "Graduate",
+            "student_count": 83,
+            "x": 3,
+            "y": 1,
+            "z": 0
+        },
+        {
+            "age_group": "31+",
+            "gender": "Male",
+            "outcome": "Dropout",
+            "student_count": 195,
+            "x": 3,
+            "y": 1,
+            "z": 1
+        },
+        {
+            "age_group": "31+",
+            "gender": "Male",
+            "outcome": "Enrolled",
+            "student_count": 28,
+            "x": 3,
+            "y": 1,
+            "z": 2
+        }
+    ]
+}
